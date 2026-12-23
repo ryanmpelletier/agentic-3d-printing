@@ -38,10 +38,12 @@ sits in the reactor's bowl under the arch. Four colours, no painting. Two sizes,
 | 4 | Black | bowl, platform, engraved details | 150 g | 445 g |
 
 ### 3. Pick your files
-| Size | Colour files (open in Bambu Studio, OrcaSlicer, PrusaSlicer) | Plain meshes |
+| Size | STL (any printer, one colour per part) | 4-colour files (Bambu Studio, OrcaSlicer, PrusaSlicer) |
 |---|---|---|
-| 3" | [`3in/base_painted.3mf`](3in/), [`3in/arch_painted.3mf`](3in/) | `3in/base.stl`, `3in/arch.stl` |
-| 6" | [`6in/base_painted.3mf`](6in/), [`6in/arch_painted.3mf`](6in/) | `6in/base.stl`, `6in/arch.stl` |
+| 3" | [base.stl](3in/base.stl) · [arch.stl](3in/arch.stl) | [base_painted.3mf](3in/base_painted.3mf) · [arch_painted.3mf](3in/arch_painted.3mf) |
+| 6" | [base.stl](6in/base.stl) · [arch.stl](6in/arch.stl) | [base_painted.3mf](6in/base_painted.3mf) · [arch_painted.3mf](6in/arch_painted.3mf) |
+
+Each link opens the file on GitHub (with a 3D preview where GitHub can show one). Use the download button at the top right to save it.
 
 Have a Snapmaker U1? The exact sliced projects that were printed are attached to the
 [GitHub release](https://github.com/ryanmpelletier/agentic-3d-printing/releases), ready to print.
