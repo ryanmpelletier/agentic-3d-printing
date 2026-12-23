@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Block commits that contain LAN addresses, tokens, emails or any value from your .env.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/leak_scan.sh"

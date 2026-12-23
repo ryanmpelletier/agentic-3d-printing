@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Studio</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e3e3de;
+    --accent: #c2410c; --accent-soft: #fbe9df; --canvas: #ecebe7; --ghost: #2563eb; --good: #15803d; --model: #e8893f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --panel: #1d1d1b; --text: #ecebe7; --muted: #9a9a93; --line: #2e2e2b;
+      --accent: #fb923c; --accent-soft: #3a2416; --canvas: #222220; --ghost: #60a5fa; --good: #4ade80; --model: #e8893f;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .app { display: grid; grid-template-columns: 340px 1fr; height: 100%; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  header { padding: 14px 16px 0; }
+  header h1 { margin: 0; font-size: 15px; font-weight: 600; }
+  .tabs { display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .tabs button, .btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 8px;
+    padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  .tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+  .btn:hover { background: var(--bg); }
+  .list { overflow: auto; flex: 1; padding: 8px; min-height: 0; }
+  .group { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 12px 8px 4px; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left;
+    border: 0; background: none; color: inherit; padding: 8px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .item:hover { background: var(--bg); }
+  .item.active { background: var(--accent-soft); color: var(--accent); }
+  .item small, .muted { color: var(--muted); }
+  .item small { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .back { margin: 4px 0 8px; }
+  .ver { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+  .ver img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; background: #fff; border: 1px solid var(--line); }
+  .ver b { font-weight: 600; }
+  .ver .note { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item.active .ver .note { color: inherit; opacity: .85; }
+  main { position: relative; min-height: 0; background: var(--canvas); overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .hud { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; justify-content: space-between; gap: 10px;
+    pointer-events: none; flex-wrap: wrap; align-items: flex-start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; pointer-events: auto; max-width: 100%; }
+  .card b { font-weight: 600; }
+  .dims { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; margin-top: 2px; }
+  .links a { color: var(--accent); text-decoration: none; font-weight: 500; margin-right: 10px; white-space: nowrap; }
+  .tools { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tools label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .tools input[type=range] { width: 140px; accent-color: var(--accent); }
+  .legend { font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px -1px 8px; }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 16px; }
+  .detail { border-top: 1px solid var(--line); padding: 10px 12px; overflow: auto; max-height: 45%; }
+  .detail h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 0; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 3px 0; vertical-align: middle; }
+  td:first-child { color: var(--muted); padding-right: 8px; word-break: break-word; }
+  td input { width: 78px; font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); text-align: right; }
+  td input.changed { border-color: var(--accent); }
+  tr.diff td:first-child { color: var(--accent); font-weight: 600; }
+  .stat { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .stat span:nth-child(odd) { color: var(--muted); }
+  .copyrow { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .ok { color: var(--good); font-size: 12px; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 46% 54%; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+    .detail { max-height: 50%; }
+    .tools input[type=range] { width: 100px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header><h1>Design studio</h1></header>
+    <div class="tabs"><button id="tabD" class="on">Designs</button><button id="tabF">All files</button>
+      <span style="flex:1"></span><button id="refresh" title="Refresh">↻</button></div>
+    <div class="list" id="list"></div>
+    <div class="detail" id="detail" hidden></div>
+  </aside>
+  <main>
+    <canvas id="c"></canvas>
+    <div class="hud" id="hud" hidden>
+      <div class="card"><b id="name"></b><div class="dims" id="dims"></div></div>
+      <div class="card links" id="links"></div>
+    </div>
+    <div class="tools" id="tools" hidden>
+      <label class="card" id="colWrap" hidden><input type="checkbox" id="col" checked> Colour</label>
+      <label class="card" id="cmpWrap" hidden><input type="checkbox" id="cmp"> Compare with <span id="cmpName"></span></label>
+      <label class="card">Section <input type="range" id="cut" min="0" max="100" value="100"></label>
+      <span class="card legend" id="legend" hidden><i style="background:var(--model)"></i>this version<i style="background:var(--ghost)"></i>compared</span>
+    </div>
+    <div class="empty" id="empty">Pick a design on the left</div>
+  </main>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
+
+const BASE = location.pathname.replace(/_view\/.*$/, "");      // ".../files/"
+const MODEL_EXT = /\.(stl|glb|3mf)$/i;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fileUrl = p => BASE + p.split("/").map(encodeURIComponent).join("/");
+const fmtSize = s => s ? s.map(v => (+v).toFixed(1)).join(" × ") + " mm" : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---------- three.js ----------
+const canvas = $("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100000);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, -1.5, 2); scene.add(sun);
+const grid = new THREE.GridHelper(270, 27, 0x999990, 0xc8c8c0); grid.rotation.x = Math.PI / 2; scene.add(grid);
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
+let main = null, ghost = null, mainBox = null, loadToken = 0;
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+
+async function loadModel(path, color, opacity = 1) {
+  const url = fileUrl(path), ext = path.split(".").pop().toLowerCase();
+  const mk = side => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, side, clippingPlanes: [clip],
+    transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  if (ext === "stl") {
+    const geo = await new STLLoader().loadAsync(url);
+    const g = new THREE.Group();
+    if (opacity < 1) {   // comparison ghost: crisp outlines + faint fill, so it never muddies the main model
+      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25),
+        new THREE.LineBasicMaterial({ color, clippingPlanes: [clip], transparent: true, opacity: 0.95, depthTest: false })));
+      g.children[0].renderOrder = 10;
+      g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.08, depthWrite: false,
+        clippingPlanes: [clip] })));
+      return g;
+    }
+    g.add(new THREE.Mesh(geo, mk(THREE.FrontSide)));
+    // inside faces show darker when sectioned, which reads as a cut surface
+    if (opacity >= 1) g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.45),
+      side: THREE.BackSide, clippingPlanes: [clip] })));
+    return g;
+  }
+  if (ext === "3mf") return await new ThreeMFLoader().loadAsync(url);
+  const s = (await new GLTFLoader().loadAsync(url)).scene;
+  if (/_color\.glb$/.test(path)) {     // studio colour previews: millimetres, Z up, per-face colours
+    s.traverse(o => { if (o.isMesh) { o.geometry.computeVertexNormals(); o.material = new THREE.MeshStandardMaterial({ vertexColors: !!o.geometry.attributes.color, roughness: 0.6,
+      metalness: 0.05, clippingPlanes: [clip], side: THREE.DoubleSide }); } });
+    return s;
+  }
+  s.rotation.x = Math.PI / 2; s.scale.setScalar(1000); return s;
+}
+
+let viewFromBack = false;
+async function showModel(path, { title, sub, links, ghostPath, keepCamera, unitView = false }) {
+  viewFromBack = unitView;
+  const token = ++loadToken;
+  const obj = await loadModel(path, css("--model") || "#e8893f");
+  const gh = ghostPath ? await loadModel(ghostPath, css("--ghost") || "#2563eb", 0.35) : null;
+  if (token !== loadToken) return;
+  for (const o of [main, ghost]) if (o) scene.remove(o);
+  main = obj; ghost = gh;
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const off = new THREE.Vector3(-c.x, -c.y, -box.min.z);           // centre on bed, sit on z=0; ghost gets the same shift
+  for (const o of [obj, gh]) if (o) { o.position.add(off); scene.add(o); }
+  mainBox = { size };
+  if (!keepCamera) {
+    // fit the bounding sphere in view, seen from the +Y side (BAR units face +Y)
+    const rad = Math.max(size.length() / 2, 5);
+    const vfov = THREE.MathUtils.degToRad(camera.fov) / 2, hfov = Math.atan(Math.tan(vfov) * camera.aspect);
+    const dist = rad / Math.sin(Math.min(vfov, hfov)) * 1.08;
+    controls.target.set(0, 0, size.z / 2);
+    const ySide = viewFromBack ? 0.65 : -0.65;   // single BAR units face +Y; plates (titles) and CAD parts face -Y
+    camera.position.copy(new THREE.Vector3(-0.55, ySide, 0.52).normalize().multiplyScalar(dist)).add(controls.target);
+    controls.update();
+  }
+  applyCut();
+  $("name").textContent = title;
+  $("dims").textContent = `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)} mm` + (sub ? " · " + sub : "") + " · grid = 270 mm bed";
+  $("links").innerHTML = links.filter(l => l[1]).map(([t, p]) => `<a href="${esc(fileUrl(p))}" download>${t}</a>`).join("");
+  $("hud").hidden = $("tools").hidden = false; $("empty").hidden = true;
+  $("legend").hidden = !gh;
+}
+
+function applyCut() {
+  const f = $("cut").value / 100;
+  clip.constant = f >= 1 || !mainBox ? 1e6 : mainBox.size.z * f;
+}
+$("cut").oninput = applyCut;
+
+// ---------- data ----------
+async function getJSON(p) { try { const r = await fetch(BASE + p + (p.includes("?") ? "&" : "?") + "t=" + Date.now()); return r.ok ? r.json() : null; } catch { return null; } }
+
+async function listDir(path) {
+  const items = await getJSON("_list/" + path) || [];
+  const out = [];
+  for (const it of items) {
+    if (it.type === "directory" && !it.name.startsWith("_") && !it.name.startsWith(".")) out.push(...await listDir(path + it.name + "/"));
+    else if (it.type === "file" && MODEL_EXT.test(it.name) && !it.name.endsWith(".gcode.3mf"))
+      out.push({ path: path + it.name, mtime: Date.parse(it.mtime), size: it.size });
+  }
+  return out;
+}
+
+// ---------- state / routing ----------
+const st = { tab: "designs", design: null, meta: null, v: null, compare: false, color: true };
+function setURL() {
+  const q = new URLSearchParams();
+  if (st.tab === "designs" && st.design) { q.set("d", st.design); if (st.v) q.set("v", st.v); }
+  if (st.tab === "files" && st.file) q.set("f", st.file);
+  history.replaceState(null, "", "?" + q);
+}
+
+async function renderDesignList() {
+  const list = $("list"); $("detail").hidden = true;
+  const items = await getJSON("designs/index.json") || [];
+  list.innerHTML = items.length ? '<div class="group">Designs · newest first</div>' : '<div class="group">No designs yet — ask the agent for something</div>';
+  for (const d of items) {
+    const b = document.createElement("button"); b.className = "item";
+    b.innerHTML = `<div class="ver"><img alt="" loading="lazy" src="${esc(fileUrl(d.latest + "/preview_iso.png"))}"><div><b></b><div class="note"></div></div></div><small>v${d.versions}</small>`;
+    b.querySelector("b").textContent = d.name.replaceAll("_", " ");
+    b.querySelector(".note").textContent = fmtSize(d.size_mm);
+    b.onclick = () => openDesign(d.name);
+    list.appendChild(b);
+  }
+}
+
+async function openDesign(name, v) {
+  const meta = await getJSON(`designs/${encodeURIComponent(name)}/design.json`);
+  if (!meta) return renderDesignList();
+  Object.assign(st, { design: name, meta });
+  const list = $("list"); list.innerHTML = "";
+  const back = document.createElement("button"); back.className = "btn back"; back.textContent = "← All designs";
+  back.onclick = () => { st.design = null; st.v = null; setURL(); renderDesignList(); };
+  list.appendChild(back);
+  const h = document.createElement("div"); h.className = "group"; h.textContent = `${name.replaceAll("_", " ")} · ${meta.versions.length} versions`;
+  list.appendChild(h);
+  for (const ver of [...meta.versions].reverse()) {
+    const b = document.createElement("button"); b.className = "item"; b.dataset.v = ver.v;
+    const thumb = ver.previews.find(p => p.endsWith("preview_render.png")) || ver.previews.find(p => p.endsWith("preview_iso.png")) || ver.previews[0];
+    b.innerHTML = `<div class="ver"><img alt="" loading="lazy" src="${esc(thumb ? fileUrl(thumb) : "")}"><div><b>v${ver.v}</b> <small class="muted">${esc(new Date(ver.created * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}</small><div class="note"></div></div></div>`;
+    b.querySelector(".note").textContent = ver.notes || "";
+    b.onclick = () => selectVersion(ver.v, true);
+    list.appendChild(b);
+  }
+  selectVersion(v || meta.versions.at(-1).v);
+}
+
+async function selectVersion(v, keepCamera = false) {
+  const meta = st.meta, ver = meta.versions.find(x => x.v == v) || meta.versions.at(-1);
+  st.v = ver.v; setURL();
+  document.querySelectorAll(".item[data-v]").forEach(e => e.classList.toggle("active", +e.dataset.v === ver.v));
+  const base = meta.versions.find(x => x.v === ver.parent);
+  $("cmpWrap").hidden = !base; $("cmpName").textContent = base ? "v" + base.v : "";
+  const pr = await getJSON(ver.dir + "/print.json");
+  const colorInfo = ver.bar?.color || ver.squad?.color || ver.gen?.color;
+  const colorGlb = colorInfo ? ver.stl.replace(/\.stl$/, "_color.glb") : null;
+  $("colWrap").hidden = !colorGlb;
+  showModel(colorGlb && st.color ? colorGlb : ver.stl, {
+    title: `${meta.name.replaceAll("_", " ")} · v${ver.v}`,
+    sub: pr ? `${pr.print_time}, ${pr.filament_g} g ${pr.material}` : "",
+    links: [["STL", ver.stl], ["STEP", ver.step], ["Colour 3MF", colorGlb ? ver.stl.replace(/\.stl$/, "_color.3mf") : null], ["G-code", pr && pr.gcode ? ver.dir + "/" + pr.gcode.split("/").pop() : null],
+            ["3MF", pr && pr.project_3mf ? ver.dir + "/" + pr.project_3mf.split("/").pop() : null]],
+    ghostPath: st.compare && base ? base.stl : null, keepCamera, unitView: !!ver.bar,
+  });
+  renderDetail(ver, base, pr);
+}
+
+function renderDetail(ver, base, pr) {
+  const d = $("detail"); d.hidden = false;
+  const colorInfo = ver.bar?.color || ver.squad?.color || ver.gen?.color;
+  const keys = Object.keys(ver.params || {});
+  let html = "";
+  if (keys.length) {
+    html += `<h2>Parameters</h2><table>` + keys.map(k => {
+      const p = ver.params[k], was = base?.params?.[k]?.value, diff = base && was !== undefined && was !== p.value;
+      const input = typeof p.value === "number" ? `<input data-k="${esc(k)}" data-orig="${p.value}" value="${p.value}" inputmode="decimal">` : esc(p.value === "" ? "—" : p.value);
+      return `<tr class="${diff ? "diff" : ""}" title="${esc(p.note)}"><td>${esc(k.replaceAll("_", " "))}${diff ? ` <small>(was ${esc(was)})</small>` : ""}</td><td style="text-align:right">${input}</td></tr>`;
+    }).join("") + `</table><div class="copyrow"><button class="btn" id="copyTweak" disabled>Copy tweak request</button><span id="copied" class="ok"></span></div>`;
+  }
+  html += `<h2>Version ${ver.v}</h2><div class="stat">` +
+    [["Size", fmtSize(ver.size_mm)], ["Watertight", ver.watertight ? "yes" : "NO"], ["Volume", ver.volume_cm3 != null ? ver.volume_cm3 + " cm³" : ""],
+     ["From", ver.origin || ""], ["Print", pr ? `${pr.print_time} · ${pr.filament_g} g ${pr.material} · ${pr.quality}` : "not sliced yet"],
+     ["Notes", ver.notes || ""]].filter(r => r[1]).map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join("") + `</div>`;
+  const photo = ver.previews.find(p => p.endsWith("preview_render.png"));
+  if (photo) html += `<h2>Render</h2><a href="${esc(fileUrl(photo))}" target="_blank"><img src="${esc(fileUrl(photo))}" alt="rendered preview" style="width:100%;border:1px solid var(--line);border-radius:8px"></a>`;
+  if (ver.squad) {
+    const q = ver.squad;
+    html += `<h2>Squad plate</h2><div class="stat">` +
+      [["Factory", `${q.title} (${q.factory})`], ["Units", q.units.map(u => u.name).join(", ")],
+       ["Scale", `${q.scale_mm_per_elmo} mm per game unit`], ["Licences", q.licenses.join("; ")]]
+      .map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join("") + `</div>`;
+  }
+  if (ver.bar) {
+    const u = ver.bar.unit, st_ = ver.bar.stability;
+    html += `<h2>Game model</h2><div class="stat">` +
+      [["Unit", `${u.name} (${u.unit})`], ["Model by", u.author], ["Licence", `${u.license}`], ["Use", u.license_note],
+       ["Stability", `tips over past ${st_.tip_angle_deg}°`], ["Scale", `${ver.bar.scale_mm_per_elmo} mm per game unit`]]
+      .map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join("") + `</div>`;
+    const sheet = ver.previews.find(p => p.endsWith("steps.png"));
+    if (sheet) html += `<h2>Pipeline steps</h2><a href="${esc(fileUrl(sheet))}" target="_blank"><img src="${esc(fileUrl(sheet))}" alt="pipeline steps" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"></a>`;
+  }
+  if (colorInfo) {
+    const tools = pr?.toolheads || [];
+    html += `<h2>Filaments</h2><div class="stat">` + colorInfo.filaments.map(f => {
+      const g = tools.find(t => t.tool === f.filament);
+      return `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:${esc(f.color)};border:1px solid var(--line)"></i>T${f.filament}</span><span>${esc(f.color)}${f.role ? " " + esc(f.role) : ""} · ${Math.round(f.surface_share * 100)}% of surface${g ? ` · ${g.grams} g` : ""}</span>`;
+    }).join("") + (pr?.tool_changes ? `<span>Tool changes</span><span>${pr.tool_changes}</span>` : "") + `</div>`;
+  }
+  if (ver.warnings?.length) html += `<h2>Warnings</h2><div class="muted">${ver.warnings.map(esc).join("<br>")}</div>`;
+  d.innerHTML = html;
+  const inputs = [...d.querySelectorAll("input[data-k]")], btn = $("copyTweak");
+  const changed = () => inputs.filter(i => i.value.trim() !== "" && +i.value !== +i.dataset.orig && !isNaN(+i.value));
+  inputs.forEach(i => i.oninput = () => { i.classList.toggle("changed", changed().includes(i)); btn.disabled = !changed().length; $("copied").textContent = ""; });
+  if (btn) btn.onclick = async () => {
+    const ch = changed().map(i => `${i.dataset.k} = ${i.value}`).join(", ");
+    const text = `Tweak ${st.meta.name} (from v${ver.v}): ${ch}`;
+    try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copied — paste it in the chat"; }
+    catch { prompt("Copy this into the chat:", text); }
+  };
+}
+
+$("col").onchange = e => { st.color = e.target.checked; if (st.meta && st.v) selectVersion(st.v, true); };
+$("cmp").onchange = e => { st.compare = e.target.checked; if (st.meta && st.v) selectVersion(st.v, true); };
+
+async function renderFiles() {
+  $("detail").hidden = true; $("cmpWrap").hidden = true;
+  const files = (await listDir("")).sort((a, b) => b.mtime - a.mtime);
+  const list = $("list"); list.innerHTML = files.length ? "" : '<div class="group">No models yet</div>';
+  for (const f of files) {
+    const b = document.createElement("button"); b.className = "item"; b.dataset.path = f.path;
+    const kb = f.size > 1e6 ? (f.size / 1e6).toFixed(1) + " MB" : Math.round(f.size / 1e3) + " KB";
+    b.innerHTML = `<span></span><small>${kb}</small>`; b.firstChild.textContent = f.path;
+    b.onclick = () => showFile(f.path);
+    list.appendChild(b);
+  }
+  if (!main && files[0]) showFile(st.file || files[0].path);
+}
+function showFile(path) {
+  st.file = path; setURL();
+  document.querySelectorAll(".item[data-path]").forEach(e => e.classList.toggle("active", e.dataset.path === path));
+  showModel(path, { title: path, links: [["Download", path]] });
+}
+
+function setTab(t) {
+  st.tab = t; $("tabD").classList.toggle("on", t === "designs"); $("tabF").classList.toggle("on", t === "files");
+  setURL();
+  if (t === "files") renderFiles(); else if (st.design) openDesign(st.design, st.v); else renderDesignList();
+}
+$("tabD").onclick = () => setTab("designs");
+$("tabF").onclick = () => setTab("files");
+$("refresh").onclick = () => setTab(st.tab);
+
+const q = new URLSearchParams(location.search);
+if (q.get("f")) { st.file = q.get("f"); setTab("files"); }
+else if (q.get("d")) { st.design = q.get("d"); st.v = +q.get("v") || null; setTab("designs"); }
+else setTab("designs");
+</script>
+</body>
+</html>

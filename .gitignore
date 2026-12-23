@@ -1,0 +1,17 @@
+# secrets and host-specific config
+.env
+.env.*
+!.env.example
+.leak-patterns
+# generated / large
+/exports/
+/models/
+eval/runs/
+eval/shots/
+eval/bar/
+eval/squad/
+eval/ref/
+*.bak*
+__pycache__/
+*.pyc
+*.log

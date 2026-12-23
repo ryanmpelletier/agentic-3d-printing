@@ -1,0 +1,28 @@
+BAR Cortex Fusion Reactor Lamp (3" and 6") - Credits and License
+=================================================================
+
+This is a fan-made 3D-printable lamp. It is not affiliated with or endorsed by
+Beyond All Reason or BAR Team B.V.
+
+Original game model
+  "Advanced Fusion Reactor" (Cortex), objects3d/Units/corafus.s3o
+  Author: Cremuss
+  From: Beyond All Reason - https://www.beyondallreason.info
+  Source: https://github.com/beyond-all-reason/Beyond-All-Reason
+          (blob 9997f2fd334fb48648bb0eaaaecad826cea24969, objects3d/Units/corafus.s3o)
+  License: CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0/
+
+Colour layout and surface details
+  Traced from the Cortex unit texture (unittextures/cor_color.dds)
+  Author: Zagupi, Beyond All Reason
+
+Lettering font
+  Orbitron by Matt McInerney - SIL Open Font License 1.1 (3" version)
+
+Changes from the original
+  Converted the game model into a printable lamp: solid watertight base and arch,
+  mounts for a 3" or 6" globe and its base electronics, engraved panel details, raised
+  "BEYOND ALL REASON" lettering band (3"), four-colour painting for multi-material printing.
+
+This derivative is released under CC BY-SA 4.0. If you remix it, credit the
+authors above and share your version under the same license.

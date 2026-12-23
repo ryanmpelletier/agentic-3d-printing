@@ -1,0 +1,51 @@
+{
+ "cad": {
+  "url": "http://cad:8000/mcp",
+  "allow": [
+   "load_part",
+   "search_library",
+   "execute",
+   "render_view",
+   "measure",
+   "validate",
+   "analyze_printability",
+   "export",
+   "last_error",
+   "reset",
+   "session_state"
+  ]
+ },
+ "studio": {
+  "url": "http://studio:8000/mcp",
+  "allow": [
+   "save_design",
+   "tweak_design",
+   "get_design",
+   "list_designs",
+   "record_mesh_design",
+   "bar_search_units",
+   "bar_miniature",
+   "bar_unit_info",
+   "bar_list_factories",
+   "bar_squad_plate",
+   "generate_model"
+  ]
+ },
+ "slicer": {
+  "url": "http://slicer:8000/mcp",
+  "allow": [
+   "printer_info",
+   "check_mesh",
+   "slice_for_print"
+  ]
+ },
+ "blender": {
+  "url": "http://blender:8800/mcp",
+  "allow": [
+   "get_scene_info",
+   "execute_blender_code",
+   "look",
+   "get_addon_status"
+  ]
+ }
+}
